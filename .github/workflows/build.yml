@@ -1,0 +1,37 @@
+
+name: Build Course Registration Manager
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Configure MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Restore packages and build Release
+        shell: pwsh
+        run: |
+          msbuild .\CourseStudentRegistration.sln /restore /m /p:Configuration=Release /verbosity:minimal
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: CourseRegistrationManager-Windows
+          path: |
+            CourseStudentRegistration\bin\Release\CourseStudentRegistration.exe
+            CourseStudentRegistration\bin\Release\CourseStudentRegistration.exe.config
+          if-no-files-found: error
